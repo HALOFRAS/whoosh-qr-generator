@@ -110,13 +110,13 @@ textarea::placeholder { color: #b6aabe; }
   #print-area { display: block !important; }
   .print-page {
     width: 190mm; height: 277mm; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(6, 23mm);
-    grid-auto-rows: 23mm; column-gap: 10mm; row-gap: 10mm;
+    display: grid; grid-template-columns: repeat(8, 23mm);
+    grid-auto-rows: 23mm; column-gap: 0mm; row-gap: 0mm;
     align-content: start; justify-content: start;
     break-after: page; page-break-after: always; overflow: hidden;
   }
   .print-page:last-child { break-after: auto; page-break-after: auto; }
-  .print-sticker { display: block; width: 23mm; height: 23mm; object-fit: fill; }
+  .print-sticker { display: block; width: 23mm; height: 23mm; object-fit: fill; border: 1pt solid #000000; }
 }
 
 @media (max-width: 820px) {

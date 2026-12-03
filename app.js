@@ -3,10 +3,10 @@
 (() => {
   const STICKER_MM = 23;
   const DPI = 600;
-  const STICKER_PX = Math.round(STICKER_MM / 25.4 * DPI); // 543 px at 600 DPI
+  const STICKER_PX = Math.round(STICKER_MM / 27 * DPI); // 543 px at 600 DPI
   const QR_PX = 380;
   const QR_PREFIX = 'https://wsh.bike?s=';
-  const PAGE_CAPACITY = 48; // 6 columns x 8 rows on A4
+  const PAGE_CAPACITY = 108; // 6 columns x 8 rows on A4
 
   const elements = {
     input: document.getElementById('scooter-input'),
@@ -114,13 +114,13 @@
     const qrCanvas = getQrCanvas(`${QR_PREFIX}${number.digits}`);
     ctx.imageSmoothingEnabled = false;
     const qrX = Math.round((STICKER_PX - QR_PX) / 2);
-    const qrY = 82;
+    const qrY = 40;
     ctx.drawImage(qrCanvas, qrX, qrY, QR_PX, QR_PX);
 
     // Номер самоката снизу.
     ctx.textAlign = 'center';
     ctx.font = '900 62px Arial Black, Arial, sans-serif';
-    ctx.fillText(number.formatted, STICKER_PX / 2, 527);
+    ctx.fillText(number.formatted, STICKER_PX / 2, 487);
     return canvas;
   }
 
@@ -339,11 +339,12 @@
 
   function rtfImage(canvas) {
     const png = canvasToBytes(canvas);
-    return `{\\pict\\pngblip\\picw${canvas.width}\\pich${canvas.height}\\picwgoal1304\\pichgoal1304\n${bytesToHex(png)}}`;
-  }
+    const cellTwips = 1871; // 33 мм — ширина и высота ячейки 9×9
+    return `{\\pict\\pngblip\\picw${canvas.width}\\pich${canvas.height}\\picwgoal${cellTwips}\\pichgoal${cellTwips}\n${bytesToHex(png)}}`; }
 
   function buildRtf() {
-    const columnWidths = [1871, 1871, 1871, 1871, 1871, 1304]; // 33 mm x 5 + 23 mm
+    // 9 колонок: 9 × 33 мм = 297 мм = ширина листа A4 (без полей)
+    const columnWidths = [1871, 1871, 1871, 1871, 1871, 1871, 1871, 1871, 1871]; // 33 mm × 9
     const columnEnds = [];
     let end = 0;
     for (const width of columnWidths) { end += width; columnEnds.push(end); }
@@ -353,17 +354,20 @@
       + '\\paperw11906\\paperh16838\\margl567\\margr567\\margt567\\margb567\n'
       + '\\viewkind4\\widowctrl\n';
 
+    const ROWS_PER_PAGE = 12;   // PAGE_CAPACITY = 108 = 12 × 9
+    const ITEMS_PER_ROW = 9;
+
     for (let pageStart = 0; pageStart < currentNumbers.length; pageStart += PAGE_CAPACITY) {
       const pageItems = currentNumbers.slice(pageStart, pageStart + PAGE_CAPACITY);
-      for (let row = 0; row < 8; row++) {
-        const rowItems = pageItems.slice(row * 6, row * 6 + 6);
-        const rowHeight = row === 7 ? 1304 : 1871; // 10 mm vertical gap after first 7 rows
+      for (let row = 0; row < ROWS_PER_PAGE; row++) {
+        const rowItems = pageItems.slice(row * ITEMS_PER_ROW, row * ITEMS_PER_ROW + ITEMS_PER_ROW);
+        const rowHeight = row === ROWS_PER_PAGE - 1 ? 1304 : 1871; // последний ряд — 10 мм зазор
         rtf += `\\trowd\\trgaph0\\trleft0\\trrh-${rowHeight}`;
         for (const cellEnd of columnEnds) {
-          rtf += `\\clvertalt\\clbrdrl\\brdrnil\\clbrdrr\\brdrnil\\clbrdrt\\brdrnil\\clbrdrb\\brdrnil\\cellx${cellEnd}`;
+          rtf += `\\clvertalt\\clbrdrt\\brdrs\\brdrw10\\clbrdrl\\brdrs\\brdrw10\\clbrdrr\\brdrs\\brdrw10\\clbrdrb\\brdrs\\brdrw10\\cellx${cellEnd}`;
         }
         rtf += '\n';
-        for (let col = 0; col < 6; col++) {
+        for (let col = 0; col < ITEMS_PER_ROW; col++) {
           const item = rowItems[col];
           if (item) {
             const sticker = createSticker(item);
