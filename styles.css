@@ -1,7 +1,7 @@
 :root {
-  --colored: #d3301a;
-  --colored-dark: #3f0d06;
-  --colored-soft: #e9cfcc;
+  --colored: #ff6738;
+  --colored-dark: #4e1f11;
+  --colored-soft: #fde4dc;
   --ink: #241634;
   --muted: #7d718b;
   --line: #e9e1f0;
@@ -30,7 +30,7 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid rgba(112, 38, 
   min-height: 112px;
   padding: 24px 30px;
   border-radius: 22px;
-  background: linear-gradient(112deg, #d3301a, #d34b39 72%, #ce7d73);
+  background: linear-gradient(112deg, #ff6738, #f78867 72%, #fdaa91);
   color: #fff;
   display: flex;
   flex-direction: row;
